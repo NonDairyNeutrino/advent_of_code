@@ -138,10 +138,22 @@ fn main() {
         graph[col][row] = true;
     }
 
+    let mut components: Vec<Vec<usize>> = Vec::new();
     for id in 0..graph.len() {
         let mut comp: Vec<usize> = Vec::new();
         comp.push(id);
         find_component(&graph, id, &mut comp);
-        println!("{comp:?}")
+        println!("{comp:?}");
+        components.push(comp);
     }
+    components.sort_by(|a, b| a.iter().min().cmp(&b.iter().min()));
+    components.dedup_by(|x, p| x.iter().min() == p.iter().min());
+    components.sort_by(|a, b| a.len().cmp(&b.len()));
+    println!("components: {components:?}");
+    let last3: &[Vec<usize>; 3] = components.last_chunk::<3>().unwrap();
+    let mut prod: usize = 1;
+    for comp in last3 {
+        prod *= comp.len();
+    }
+    println!("product: {prod:?}")
 }
