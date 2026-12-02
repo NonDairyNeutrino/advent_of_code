@@ -6,7 +6,7 @@ fn parse_input() -> String {
     let mut file: File = File::open(path).unwrap();
     let mut program: String = String::new();
     let _ = file.read_to_string(&mut program);
-    return program;
+    return program.trim().to_owned();
 }
 
 struct Robot<'a> {
@@ -43,11 +43,11 @@ fn main() {
     let program: String = parse_input();
     let mut robot: Robot = Robot::new();
     let mut dist: u64 = 0;
-    for target in program.trim().chars() {
+    for target in program.chars() {
         let d: u8 = robot.mv(&target.to_string());
         println!("at {}; moved {d}", robot.pos);
         dist += d as u64;
     }
     println!("total path length: {dist}");
-    // println!("longest possible distance: {}", 6 * program.len())
+    println!("longest possible distance: {}", 6 * (program.len() - 1))
 }
