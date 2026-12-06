@@ -6,14 +6,6 @@ use std::{
     path::Path,
 };
 
-fn parse_input() -> Lines<BufReader<File>> {
-    let args: Vec<String> = args().collect();
-    let path: &Path = Path::new(&args[1]);
-    let file: File = File::open(path).unwrap();
-    let lineterator: Lines<BufReader<File>> = BufReader::new(file).lines();
-    return lineterator;
-}
-
 #[derive(Debug)]
 struct Node {
     id: usize,
@@ -26,15 +18,18 @@ impl Node {
             neighbors: Vec::new(),
         };
     }
-    fn add_neighbor(&mut self, neighbor: Node) {
-        self.neighbors.push(neighbor);
-    }
+    // fn add_neighbor(&mut self, neighbor: Node) {
+    //     self.neighbors.push(neighbor);
+    // }
 }
 
-fn main() {
-    let lineterator: Lines<BufReader<File>> = parse_input();
-    // build the graph
+fn parse_input() -> Vec<Node> {
+    let args: Vec<String> = args().collect();
+    let path: &Path = Path::new(&args[1]);
+    let file: File = File::open(path).unwrap();
+    let lineterator: Lines<BufReader<File>> = BufReader::new(file).lines();
     let mut nodes: Vec<Node> = Vec::new();
+
     for line in lineterator {
         let mut id: usize = 0;
         let mut neighbors: Vec<Node> = Vec::new();
@@ -51,6 +46,12 @@ fn main() {
         let node: Node = Node { id, neighbors };
         nodes.push(node);
     }
+    return nodes;
+}
+
+fn main() {
+    let nodes: Vec<Node> = parse_input();
+    // build the graph
     for node in nodes {
         println!("{node:?}");
     }
