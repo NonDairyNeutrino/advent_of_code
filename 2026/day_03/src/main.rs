@@ -85,73 +85,92 @@ fn distance(pos_a: (usize, usize), pos_b: (usize, usize)) -> usize {
     return dist;
 }
 
-fn count_squares(grid: &Vec<Vec<char>>, row: &[char], i: usize, j: usize) -> u64 {
-    let nrows: usize = grid.len();
-    let value: char = grid[i][j];
+fn is_square(corners: [(usize, usize); 4]) -> bool {
+    // squares can't have two corners that are at the same point
+    for i in 0..(corners.len() - 1) {
+        let corner1: (usize, usize) = corners[i];
+        for j in (i + 1)..corners.len() {
+            let corner2: (usize, usize) = corners[j];
+            if corner1 == corner2 {
+                return false;
+            }
+        }
+    }
+
+    let mut distances: Vec<usize> = Vec::with_capacity(6);
+    // effectively make a flattened upper-triangular distance matrix
+    for i in 0..(corners.len() - 1) {
+        let corner1: (usize, usize) = corners[i];
+        for j in (i + 1)..corners.len() {
+            let corner2: (usize, usize) = corners[j];
+            distances.push(distance(corner1, corner2))
+        }
+    }
+
+    // count each unique distance
+    // get unique distances
+    let mut unique_dists: Vec<usize> = distances.clone();
+    unique_dists.sort();
+    unique_dists.dedup();
+    // initialize distance counts
+    let mut dist_counts: Vec<u8> = Vec::with_capacity(unique_dists.len()); // there are 6 distances
+    for _ in 0..dist_counts.capacity() {
+        dist_counts.push(0);
+    }
+    // match indices to counts and increment
+    for d in distances.iter() {
+        for (i, ud) in unique_dists.iter().enumerate() {
+            if *d == *ud {
+                dist_counts[i] += 1;
+            }
+        }
+    }
+
+    if dist_counts.iter().any(|e| *e == 4) {
+        println!("corners: {corners:?}, distances: {:?}", distances);
+        return true;
+    } else {
+        return false;
+    }
+}
+
+fn count_squares(trees: Vec<(usize, usize)>) -> u64 {
     let mut sq_count: u64 = 0;
 
-    // // check if current element is the top-left corner of a square
-    // if is_tree(value) {
-    //     // scan through the same row
-    //     for (jp, colp) in row.iter().enumerate() {
-    //         // except only do something once the row-scan gets passed the current index
-    //         // and if the element is the top-right corner
-    //         if j < jp && is_tree(*colp) {
-    //             // one leg for both height and width because it's a square
-    //             let leg: usize = jp - j;
-    //             // prevent indexing past the ends of the grid
-    //             // check if the bottom-left is a tree
-    //             // check if the bottom-right is a tree
-    //             if i + leg < nrows && is_tree(grid[i + leg][j]) && is_tree(grid[i + leg][jp]) {
-    //                 sq_count += 1;
-    //             } else {
-    //                 sq_count += 0; // yes this doesn't do anything but is here for communication
-    //             }
-    //         } else {
-    //             sq_count += 0; // yes this doesn't do anything but is here for communication
-    //         }
-    //     }
-    // } else {
-    //     sq_count += 0; // yes this doesn't do anything but is here for communication
-    // }
+    // check if current element is the top-left corner of a square
+    for i in 0..(trees.len() - 3) {
+        let tree1: (usize, usize) = trees[i];
+        for j in (i + 1)..(trees.len() - 2) {
+            let tree2: (usize, usize) = trees[j];
+            for k in (j + 1)..(trees.len() - 1) {
+                let tree3: (usize, usize) = trees[k];
+                for l in (k + 1)..trees.len() {
+                    let tree4: (usize, usize) = trees[l];
+                    if is_square([tree1, tree2, tree3, tree4]) {
+                        sq_count += 1;
+                    }
+                }
+            }
+        }
+    }
 
     return sq_count;
 }
 
 fn main() {
     let grid: Vec<Vec<char>> = parse_input();
-    let nrows: usize = grid.len();
-    let ncols: usize = grid[0].len();
-    let mut sq_count: u64 = 0;
-    // scan through the grid to find each tree
+
+    // collect the positions of all the trees in the grid
+    let mut trees: Vec<(usize, usize)> = Vec::new();
     for (i, row) in grid.iter().enumerate() {
-        for (j, _) in row.iter().enumerate() {
-            // sq_count += count_squares(&grid, row, i, j);
-            let bounds = (nrows, ncols);
-            let pos = (i, j);
-            let radius = 2;
-            let arc_indices: Vec<Vec<(usize, usize)>> = get_arc_indices(bounds, pos, radius);
-            // there needs to be at least one element in each quadrant
-            // therefore it's not enough if the center is a tree and included in the square
-            if arc_indices.iter().any(|e| e.is_empty()) {
-                continue;
-            } else {
-                let mut corners: Vec<(usize, usize)> = Vec::with_capacity(4);
-                for (i, quadrant) in arc_indices.iter().enumerate() {
-                    for p in quadrant {
-                        if is_tree(grid[p.0][p.1]) && i <= 1 {
-                            corners.push(*p);
-                            break;
-                        } else if is_tree(grid[p.0][p.1]) && 1 < i && distance(*p, corners[1]) == d
-                        {
-                        }
-                    }
-                    if corners.len() == 2 {
-                        let d: usize = distance(corners[0], corners[1]);
-                    }
-                }
+        for (j, col) in row.iter().enumerate() {
+            if is_tree(*col) {
+                trees.push((i, j));
             }
         }
     }
+    println!("{} trees found", trees.len());
+
+    let sq_count: u64 = count_squares(trees);
     println!("Number of squares: {sq_count}")
 }
