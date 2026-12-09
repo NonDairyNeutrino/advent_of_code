@@ -5,6 +5,41 @@ use std::{
     path::Path,
 };
 
+struct Seed {
+    init: String,
+    length: usize,
+    value: String,
+}
+impl Seed {
+    fn new(init: String) -> Seed {
+        let length: usize = init.len();
+        let value: String = init.clone();
+        return Seed {
+            init,
+            length,
+            value,
+        };
+    }
+    fn len(&self) -> usize {
+        return self.value.len();
+    }
+    fn get_extension_n(&self, n: usize) -> Vec<char> {
+        let extension: Vec<char> = self.value[(n - 1)..=(2 * (n - 1))]
+            .chars()
+            .collect::<Vec<char>>();
+        return extension;
+    }
+    fn extend(&mut self, extension: String) {
+        // On each step N (starting with N=1),
+        // find the N letters that start from the Nth letter in the string, and
+        // copy those letters in the reverse order to the end of the string.
+        extension.reverse();
+        seed.append(&mut extension);
+        println!("new seed length: {}", seed.len());
+        return seed.to_vec();
+    }
+}
+
 fn parse_input() -> (Vec<char>, usize, usize) {
     let args: Vec<String> = args().collect();
     let path: &Path = Path::new(&args[1]);
@@ -49,6 +84,7 @@ fn step(seed: &mut Vec<char>, n: usize) -> Vec<char> {
     let mut extension: Vec<char> = seed[(n - 1)..=(2 * (n - 1))].to_vec();
     extension.reverse();
     seed.append(&mut extension);
+    println!("new seed length: {}", seed.len());
     return seed.to_vec();
 }
 
